@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027, Annie ♡</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Quicksand:wght@400;500;600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(180deg, #060918 0%, #0d1638 40%, #1c1942 72%, #3a1d47 100%);
+      font-family: 'Quicksand', sans-serif;
+      color: #fdf6fb;
+    }
+
+    canvas#skyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    .ui-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      pointer-events: none;
+    }
+
+    .top-bar {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 30;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-pill {
+      pointer-events: auto;
+      background: rgba(17, 25, 58, 0.65);
+      border: 1px solid rgba(255, 166, 214, 0.55);
+      color: #ffe8f4;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.25s ease;
+      box-shadow: 0 0 15px rgba(255, 114, 192, 0.2);
+    }
+
+    .btn-pill:hover {
+      background: rgba(255, 114, 192, 0.25);
+      border-color: #7cd4ff;
+      color: #ffffff;
+      box-shadow: 0 0 20px rgba(124, 212, 255, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .intro-card {
+      pointer-events: auto;
+      text-align: center;
+      background: rgba(16, 22, 54, 0.58);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 179, 222, 0.45);
+      border-radius: 24px;
+      padding: 36px 32px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow:
+        0 0 40px rgba(255, 119, 194, 0.25),
+        0 0 80px rgba(72, 169, 255, 0.2);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .intro-card.hidden {
+      opacity: 0;
+      transform: scale(0.9) translateY(20px);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .intro-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #8ee0ff;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .intro-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.3rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #ff9fd5, #fff0f8, #7fd8ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 10px;
+      line-height: 1.15;
+    }
+
+    .intro-sub {
+      font-size: 0.96rem;
+      color: #e4d8f2;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .open-btn {
+      pointer-events: auto;
+      background: linear-gradient(135deg, #ff79c6 0%, #6ac8ff 100%);
+      border: none;
+      color: #0b1026;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 13px 30px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(255, 121, 198, 0.55);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .open-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 35px rgba(106, 200, 255, 0.75);
+    }
+
+    .letter-wrapper {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 720px;
+      max-height: 82vh;
+      background: rgba(12, 17, 42, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 174, 220, 0.45);
+      border-radius: 24px;
+      box-shadow:
+        0 0 40px rgba(255, 110, 196, 0.22),
+        0 0 80px rgba(84, 186, 255, 0.18),
+        inset 0 0 25px rgba(255, 255, 255, 0.04);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(28px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .letter-wrapper.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .letter-header {
+      padding: 20px 28px 14px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 179, 222, 0.2);
+      background: linear-gradient(180deg, rgba(255, 121, 198, 0.1), rgba(106, 200, 255, 0.03));
+    }
+
+    .letter-header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: linear-gradient(90deg, #ff9fd5, #ffffff, #7cd9ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .letter-header p {
+      font-size: 0.85rem;
+      color: #a9dfff;
+      margin-top: 2px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .letter-body {
+      padding: 24px 30px 30px;
+      overflow-y: auto;
+      line-height: 1.78;
+      font-size: 1rem;
+      color: #f8eef6;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 121, 198, 0.55) rgba(255, 255, 255, 0.05);
+    }
+
+    .letter-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .letter-body::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 10px;
+    }
+
+    .letter-body::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #ff79c6, #6ac8ff);
+      border-radius: 10px;
+    }
+
+    .letter-body p {
+      margin-bottom: 16px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .letter-body strong {
+      color: #ffb8e2;
+      font-weight: 700;
+    }
+
+    .letter-body p:last-child {
+      margin-bottom: 0;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      font-style: italic;
+      color: #9be2ff;
+      text-align: center;
+      padding-top: 8px;
+    }
+
+    .tap-hint {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      font-size: 0.8rem;
+      color: rgba(235, 224, 255, 0.72);
+      pointer-events: none;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+      letter-spacing: 0.04em;
+    }
+
+    @media (max-width: 600px) {
+      .letter-body {
+        padding: 18px 20px 24px;
+        font-size: 0.94rem;
+      }
+      .letter-header h1 {
+        font-size: 1.65rem;
+      }
+      .intro-card {
+        padding: 28px 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="skyCanvas"></canvas>
+
+  <div class="top-bar">
+    <button id="toggleLetterBtn" class="btn-pill" style="display: none;">Hide Letter</button>
+  </div>
+
+  <div class="ui-layer">
+    <div id="introCard" class="intro-card">
+      <div class="intro-badge">New Year's Eve • 2027</div>
+      <div class="intro-title">For Annie, Mother of Dragons</div>
+      <p class="intro-sub">
+        Tap below to open your New Year letter under the pink &amp; blue fireworks.
+      </p>
+      <button id="openLetterBtn" class="open-btn">Open Letter ♡</button>
+    </div>
+
+    <div id="letterWrapper" class="letter-wrapper">
+      <div class="letter-header">
+        <h1>Happy New Year 2027, Annie</h1>
+        <p>Written especially for you ♡</p>
+      </div>
+      <div class="letter-body">
+        <p>I'm writing a letter for each of my friends as we welcome this new year, and this one is especially for you. I actually already made a letter for you, but after hearing some of the things you've been going through, I felt like there were more things I wanted to say, so I decided to rewrite it. Honestly, I would've loved to give this to you as an actual handwritten letter, something you could hold and keep, but unfortunately, distance doesn't really allow me to do that. So, for now, I'll have to settle for sending these words through a screen. I still hope they reach you just as sincerely.</p>
+
+        <p>First of all, I want you to remember something: <strong>know your worth, darling.</strong> Never let anyone make you feel like you're less than you are. I know you've experienced things that have hurt you, especially from people you once considered friends. And honestly, you never deserved any of that. You shouldn't have to beg for genuine friendship, question whether you're wanted, or constantly prove that you're worthy of being treated right. The right people won't make you feel like you're difficult to love or that your presence is something they have to tolerate.</p>
+
+        <p>I know you've been through struggles that not everyone knows about. I've heard some of the things you've shared, and I wish you didn't have to carry so much pain. I won't pretend that I completely understand everything you're feeling, but I want you to know that your feelings matter, your pain matters, and YOU matter. Please don't turn all that hurt against yourself. You deserve gentleness, especially from yourself. You deserve help when things become too heavy, and you deserve people who will listen without making you feel like a burden.</p>
+
+        <p>And if there's one thing I want you to take into this new year, it's this: don't let the way people treated you convince you that you deserve anything less than respect. You are allowed to walk away from friendships that constantly hurt you. You are allowed to set boundaries. You are allowed to choose yourself without feeling guilty about it. You don't need to shrink yourself just to make other people comfortable.</p>
+
+        <p>Now, a little Daenerys Targaryen reminder for you: remember that you were never meant to spend your life seeking approval from people who fail to recognize your worth. You have your own story to write, your own battles to overcome, and your own future waiting for you. You don't need a crown for your worth to be recognized, and you certainly don't need anyone's permission to know how valuable you are. Just like the Mother of Dragons, may you never forget that there is so much more to you than what others see.</p>
+
+        <p>But remember, being strong doesn't mean you have to endure everything alone. Even queens need somewhere safe to rest. You don't always have to be brave, you don't always have to smile, and you don't have to pretend you're okay when you're not. Please give yourself the chance to receive the care and support you deserve.</p>
+
+        <p>And girl, please don't ever think you're alone in all of this. <strong>You have us.</strong> You have the whole server, people who genuinely care about you, want to see you happy, and want you around. You have your boyfriend, too, someone who can be there for you and remind you that you're loved. You don't have to carry everything by yourself or feel like you have to fight every battle in silence. Please let the people who care about you be there for you. You don't have to go through your hardest days alone, okay?</p>
+
+        <p>I hope you never feel like you have to earn your place in people's lives. You already deserve to be here, to be loved, to be appreciated, and to be treated with kindness. And if the people around you ever make you forget that, let us remind you. You're stuck with us, girl. We're not just here for the fun days and the laughs; we want to be here for the difficult ones, too.</p>
+
+        <p>For this year, I hope life treats you more kindly. I hope you find friendships that feel like home, people who celebrate you instead of making you question yourself, and moments that remind you how beautiful life can be. I hope you discover more reasons to stay, more things to look forward to, and more happiness than you thought was possible.</p>
+
+        <p>I don't know what this year has prepared for you, but I hope you get to experience the good parts of it. I hope you grow, heal, laugh louder, dream bigger, and never settle for being treated like you're anything less than someone worthy of love and respect.</p>
+
+        <p>Happy New Year, my girl. Keep your head high, know your worth, and never forget that your story isn't over.</p>
+
+        <p>And one last thing: the world is still waiting for you to see all the beautiful things it has to offer. Please stay for them. We're rooting for you, always. ♡</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tap-hint">Click or tap anywhere on the sky to launch extra fireworks 🎆</div>
+
+  <script>
+    const canvas = document.getElementById('skyCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let width, height;
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const stars = Array.from({ length: 110 }, () => ({
+      x: Math.random(),
+      y: Math.random() * 0.85,
+      size: Math.random() * 2 + 0.6,
+      twinkleSpeed: Math.random() * 0.03 + 0.01,
+      phase: Math.random() * Math.PI * 2,
+      color: Math.random() > 0.5 ? '#ffd6ee' : '#cceeff'
+    }));
+
+    const fireworkColors = [
+      '#ff79c6', '#ff9fd5', '#ff5eb3', '#ffc2e2',
+      '#6ac8ff', '#8be0ff', '#4ea8ff', '#b5ecff',
+      '#ffffff', '#e6b8ff'
+    ];
+
+    class Particle {
+      constructor(x, y, vx, vy, color, size, life, gravity = 0.045) {
+        this.x = x;
+        this.y = y;
+        this.vx = vx;
+        this.vy = vy;
+        this.color = color;
+        this.size = size;
+        this.life = life;
+        this.maxLife = life;
+        this.gravity = gravity;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vy += this.gravity;
+        this.vx *= 0.985;
+        this.vy *= 0.985;
+        this.life--;
+      }
+      draw() {
+        const alpha = Math.max(this.life / this.maxLife, 0);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = this.color;
+        ctx.shadowColor = this.color;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    class Firework {
+      constructor(startX, targetX, targetY, big = false) {
+        this.x = startX;
+        this.y = height + 10;
+        this.targetX = targetX;
+        this.targetY = targetY;
+        const speed = big ? 11 : 8 + Math.random() * 2.5;
+        const angle = Math.atan2(targetY - this.y, targetX - this.x);
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.color = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
+        this.big = big;
+        this.exploded = false;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.y <= this.targetY) {
+          this.explode();
+          this.exploded = true;
+        }
+      }
+      explode() {
+        const count = this.big ? 90 : 52;
+        const mainColor = this.color;
+        const accentColor = mainColor.includes('ff') ? '#7cd9ff' : '#ff8fd0';
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+          const speed = (this.big ? 1.5 : 1) + Math.random() * (this.big ? 5.2 : 3.6);
+          const color = i % 3 === 0 ? accentColor : (i % 7 === 0 ? '#ffffff' : mainColor);
+          particles.push(new Particle(
+            this.x,
+            this.y,
+            Math.cos(angle) * speed,
+            Math.sin(angle) * speed,
+            color,
+            this.big ? Math.random() * 2.5 + 1.4 : Math.random() * 2 + 1,
+            this.big ? 75 + Math.random() * 35 : 55 + Math.random() * 28
+          ));
+        }
+      }
+      draw() {
+        ctx.save();
+        ctx.fillStyle = this.color;
+        ctx.shadowColor = this.color;
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    const fireworks = [];
+    const particles = [];
+
+    function spawnFirework(x, y, big = false) {
+      const targetX = x !== undefined ? x : Math.random() * width * 0.8 + width * 0.1;
+      const targetY = y !== undefined ? y : Math.random() * height * 0.42 + height * 0.1;
+      const startX = targetX + (Math.random() - 0.5) * 140;
+      fireworks.push(new Firework(startX, targetX, targetY, big));
+    }
+
+    const dragonState = {
+      x: -180,
+      y: height * 0.26,
+      baseY: height * 0.26,
+      speed: 2.0,
+      frame: 0,
+      timer: 0,
+      fireTimer: 0
+    };
+
+    const pSize = 5;
+
+    function drawPixel(ox, oy, px, py, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(ox + px * pSize), Math.round(oy + py * pSize), pSize, pSize);
+    }
+
+    function drawDrogonAndDaenerys(x, y, wingUp) {
+      const black = '#12131c';
+      const darkGray = '#26293b';
+      const wingMembrane = '#3b1e2e';
+      const redAccent = '#ff4f9a';
+      const eyeColor = '#ff79c6';
+
+      const silverHair = '#f0f6ff';
+      const skin = '#ffd6c9';
+      const dressBlue = '#66c2ff';
+      const capePink = '#ff99cc';
+
+      const tail = [
+        [-10, 4], [-9, 4], [-8, 3], [-7, 3], [-6, 2], [-5, 2], [-4, 2]
+      ];
+      tail.forEach(([px, py]) => drawPixel(x, y, px, py, black));
+      drawPixel(x, y, -11, 3, redAccent);
+
+      for (let bx = -3; bx <= 5; bx++) {
+        drawPixel(x, y, bx, 1, black);
+        drawPixel(x, y, bx, 2, darkGray);
+        drawPixel(x, y, bx, 3, black);
+      }
+      const neckHead = [
+        [6, 0], [7, 0], [7, -1], [8, -1], [9, -1], [10, -1], [11, -1],
+        [8, 0], [9, 0], [10, 0], [11, 0], [12, 0]
+      ];
+      neckHead.forEach(([px, py]) => drawPixel(x, y, px, py, black));
+      drawPixel(x, y, 7, -2, redAccent);
+      drawPixel(x, y, 8, -2, darkGray);
+      drawPixel(x, y, 10, -1, eyeColor);
+
+      [-2, 0, 2, 4, 6].forEach(sx => drawPixel(x, y, sx, 0, redAccent));
+
+      if (wingUp) {
+        const wingUpPixels = [
+          [-2, 0], [-1, -1], [0, -2], [1, -3], [2, -4], [3, -5],
+          [-1, -2], [0, -3], [1, -4], [2, -5],
+          [0, -4], [1, -5], [2, -6], [3, -6], [4, -5],
+          [3, -4], [3, -3], [2, -2], [1, -1], [0, 0]
+        ];
+        wingUpPixels.forEach(([px, py], idx) => {
+          drawPixel(x, y, px, py, idx % 3 === 0 ? wingMembrane : black);
+        });
+      } else {
+        const wingDownPixels = [
+          [-2, 3], [-1, 4], [0, 5], [1, 6], [2, 6], [3, 5],
+          [-1, 3], [0, 4], [1, 5], [2, 5],
+          [0, 3], [1, 4], [2, 4], [3, 4], [4, 3]
+        ];
+        wingDownPixels.forEach(([px, py], idx) => {
+          drawPixel(x, y, px, py, idx % 3 === 0 ? wingMembrane : black);
+        });
+      }
+
+      drawPixel(x, y, 2, -1, dressBlue);
+      drawPixel(x, y, 3, -1, dressBlue);
+      drawPixel(x, y, 2, 0, dressBlue);
+      drawPixel(x, y, 3, 0, dressBlue);
+      drawPixel(x, y, 1, -1, capePink);
+      drawPixel(x, y, 0, -1, capePink);
+      drawPixel(x, y, -1, 0, capePink);
+      drawPixel(x, y, 3, -2, skin);
+      drawPixel(x, y, 2, -2, silverHair);
+      drawPixel(x, y, 1, -2, silverHair);
+      drawPixel(x, y, 3, -3, silverHair);
+      drawPixel(x, y, 2, -3, silverHair);
+      drawPixel(x, y, 0, -3, silverHair);
+    }
+
+    function updateDragon() {
+      dragonState.timer++;
+      dragonState.fireTimer++;
+      dragonState.x += dragonState.speed;
+      dragonState.y = dragonState.baseY + Math.sin(dragonState.timer * 0.04) * 18;
+
+      if (dragonState.timer % 18 === 0) {
+        dragonState.frame = 1 - dragonState.frame;
+      }
+
+      if (dragonState.timer % 4 === 0) {
+        particles.push(new Particle(
+          dragonState.x - 45,
+          dragonState.y + 18,
+          -1.2 - Math.random(),
+          (Math.random() - 0.5) * 0.6,
+          Math.random() > 0.5 ? '#ff79c6' : '#6ac8ff',
+          2,
+          28,
+          -0.01
+        ));
+      }
+
+      if (dragonState.fireTimer > 130 && dragonState.fireTimer < 165 && dragonState.x > 40 && dragonState.x < width - 100) {
+        for (let i = 0; i < 3; i++) {
+          particles.push(new Particle(
+            dragonState.x + 65,
+            dragonState.y + 2,
+            3.5 + Math.random() * 2.5,
+            (Math.random() - 0.5) * 1.4,
+            Math.random() > 0.5 ? '#ff79c6' : (Math.random() > 0.5 ? '#ffd166' : '#7cd9ff'),
+            2.6,
+            24,
+            0.01
+          ));
+        }
+      }
+      if (dragonState.fireTimer > 220) {
+        dragonState.fireTimer = 0;
+      }
+
+      if (dragonState.x > width + 180) {
+        dragonState.x = -180;
+        dragonState.baseY = height * (0.16 + Math.random() * 0.22);
+      }
+    }
+
+    let autoFireworkTick = 0;
+    function animate() {
+      ctx.fillStyle = 'rgba(8, 12, 30, 0.22)';
+      ctx.fillRect(0, 0, width, height);
+
+      stars.forEach(s => {
+        s.phase += s.twinkleSpeed;
+        const alpha = 0.35 + (Math.sin(s.phase) + 1) * 0.32;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x * width, s.y * height, s.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      autoFireworkTick++;
+      if (autoFireworkTick % 38 === 0) {
+        spawnFirework();
+      }
+
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        fireworks[i].update();
+        fireworks[i].draw();
+        if (fireworks[i].exploded) fireworks.splice(i, 1);
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].update();
+        particles[i].draw();
+        if (particles[i].life <= 0) particles.splice(i, 1);
+      }
+
+      updateDragon();
+      drawDrogonAndDaenerys(dragonState.x, dragonState.y, dragonState.frame === 0);
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    canvas.addEventListener('pointerdown', (e) => {
+      spawnFirework(e.clientX, e.clientY, true);
+    });
+
+    const introCard = document.getElementById('introCard');
+    const openLetterBtn = document.getElementById('openLetterBtn');
+    const letterWrapper = document.getElementById('letterWrapper');
+    const toggleLetterBtn = document.getElementById('toggleLetterBtn');
+
+    let letterVisible = false;
+
+    openLetterBtn.addEventListener('click', () => {
+      introCard.classList.add('hidden');
+      letterWrapper.classList.add('visible');
+      toggleLetterBtn.style.display = 'inline-block';
+      letterVisible = true;
+
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => {
+          spawnFirework(width * (0.2 + i * 0.2), height * (0.18 + Math.random() * 0.16), true);
+        }, i * 160);
+      }
+    });
+
+    toggleLetterBtn.addEventListener('click', () => {
+      letterVisible = !letterVisible;
+      if (letterVisible) {
+        letterWrapper.classList.add('visible');
+        toggleLetterBtn.textContent = 'Hide Letter';
+      } else {
+        letterWrapper.classList.remove('visible');
+        toggleLetterBtn.textContent = 'Show Letter';
+      }
+    });
+  </script>
+</body>
+</html>
